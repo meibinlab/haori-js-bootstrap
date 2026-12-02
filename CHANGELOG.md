@@ -2,6 +2,16 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.82 - 2026-12-02
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.71.0` から `0.71.1` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.71.1 は、`data-{event}-clipboard` と使用する直前に評価する属性（`data-{event}-toast` など）に、描画のときの開発モードの警告を出さないようにした版で、動きは変わりません。一覧デモ（`demo/admin-table.html`）のコピーボタンは `data-click-clipboard` を使っていますが、行の値で解決するため影響はなく、このパッケージの本体（`src`）とデモは変わりません。
+- 単体テスト 140 件と E2E 35 件が、公開されたコア 0.71.1 を読んだ状態で通りました。
+
 ## 0.5.81 - 2026-12-02
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
