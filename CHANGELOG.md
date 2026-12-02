@@ -2,6 +2,16 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.81 - 2026-12-02
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.70.1` から `0.71.0` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.71.0 は、`data-runtime-demo-hosts`（開いたホストによって `demo` と `embedded` を切り替える属性）を足した版です。このパッケージの本体（`src`）・デモ・E2E はこの属性も `data-runtime` も使っていないため、変わりません。
+- 単体テスト 140 件と E2E 35 件が、公開されたコア 0.71.0 を読んだ状態で通りました。
+
 ## 0.5.80 - 2026-11-16
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
