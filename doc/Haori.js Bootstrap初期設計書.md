@@ -437,6 +437,7 @@ install({
 - ただし target が checkbox の場合は、target 直後ではなく、最寄りの form-check 要素の末尾へ所有コンテナを追加する。
 - target が radio の場合は、同じ name を持つ radio group を 1 つの入力単位として扱い、group 全体を包含する要素の末尾へ所有コンテナを追加する。
 - target が button、a、または子要素を持てない要素（img、hr などの HTML の空要素）の場合は、target の直後に alert-danger 互換の所有コンテナを生成する。中へ入れると HTML として不正になり、ボタンの見た目も崩れるためである。フォームの外のボタンの手続きが失敗すると、Haori.js はボタン自身を表示先として渡す。
+- target が data-message-key または data-message-key-prefix を宣言した要素（上の button などを除く）の場合は、target の末尾の子要素として invalid-feedback 互換（d-block）の所有コンテナを生成する。Haori.js は、当たる入力欄が無いエラーの key を、この宣言をした要素（一覧の行など）へ渡す（Haori.js 0.72.0 以降）。行の中に alert の枠を置くと表示が大きすぎるため、入力欄と同じ見た目にする。level が success の場合は valid-feedback にする。エラーのとき（level が error か省略）だけ、コンテナに data-message-level="error" を付け、コアの data-{event}-scroll-error のスクロール先にする。2 回目以降は同じコンテナを再利用する。
 - target がそれ以外の HTMLElement の場合は、target の先頭に alert-danger 互換の所有コンテナを生成する。
 - clearMessages は HTMLElement を受け取り、その要素配下の所有コンテナ、所有メッセージ、所有印付き状態クラスのみを削除する。
 - 引数自身が input、select、textarea の場合は、配下探索に加えて、その control 直後の所有コンテナと所有印付き状態クラスも削除対象に含める。

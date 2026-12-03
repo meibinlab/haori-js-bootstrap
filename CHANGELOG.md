@@ -2,6 +2,22 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.83 - 2026-12-03
+
+コア 0.72.0 の `data-message-key` / `data-message-key-prefix` に合わせて、宣言した要素へのメッセージの出し方を足しました。
+
+### Added
+
+- **`data-message-key` / `data-message-key-prefix` を宣言した要素には、alert の枠ではなく、要素の中の末尾に `invalid-feedback` を出すようにしました**（設計書「11.4 メッセージ DOM 所有権」）。
+  - コア 0.72.0 は、当たる入力欄が無いエラーの `key`（`rules[1].name` など）を、この宣言をした要素（入力欄にしていない一覧の行など）へ渡します。行の中に alert の枠を置くと表示が大きすぎるため、入力欄と同じ見た目にしました。
+  - エラーのときは `data-message-level="error"` を付け、コアの `data-{event}-scroll-error` のスクロール先になります。`addMessage` の `'success'` では `valid-feedback` にします。
+  - `button` など中へ表示を入れられない要素は、宣言があってもこれまでどおり直後に alert を置きます。宣言の無い要素の表示は変わりません。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.71.1` から `0.72.0` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+- E2E に、宣言した一覧の行へコアがエラーを渡したとき、行の末尾に `invalid-feedback` が出ることの確認を足しました。
+
 ## 0.5.82 - 2026-12-02
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。

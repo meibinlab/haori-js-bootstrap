@@ -713,7 +713,7 @@ test.describe('demo pages', () => {
           '<button id="export" type="button" class="btn btn-primary"' +
           ' data-click-fetch="./data/zz-export.csv" data-click-fetch-download>CSVエクスポート</button>' +
           '</div>' +
-          '<script src="https://cdn.jsdelivr.net/npm/haori@0.71.1/dist/haori.iife.js"></script>' +
+          '<script src="https://cdn.jsdelivr.net/npm/haori@0.72.0/dist/haori.iife.js"></script>' +
           '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
           '<script src="./haori-bootstrap.iife.js"></script>' +
           '</body></html>',
@@ -737,6 +737,51 @@ test.describe('demo pages', () => {
     await expect(page.locator('#export')).toHaveText('CSVエクスポート');
   });
 
+  // コアが当たる入力欄の無いエラーの key を渡した、data-message-key-prefix を宣言した行に、
+  // invalid-feedback を末尾へ出すこと（設計書「11.4 メッセージ DOM 所有権」）。
+  test('shows a row error as invalid-feedback in a row declaring data-message-key-prefix', async ({
+    page,
+  }) => {
+    await page.route('**/zz-message-key.html', async (route) => {
+      await route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body:
+          '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>検証</title>' +
+          '</head><body>' +
+          `<form id="f" data-bind='{"rules":[{"name":"A"},{"name":"B"},{"name":"C"}]}'>` +
+          '<input name="planName">' +
+          '<div data-each="rules" data-each-index="i">' +
+          `<div class="rule-row" data-message-key-prefix="{{'rules[' + i + ']'}}">{{name}}</div>` +
+          '</div>' +
+          '<button id="save" type="button" data-click-form="#f" data-click-fetch="./data/zz-save.json"' +
+          ' data-click-fetch-method="POST" data-click-scroll-error>保存</button>' +
+          '</form>' +
+          '<script src="https://cdn.jsdelivr.net/npm/haori@0.72.0/dist/haori.iife.js"></script>' +
+          '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
+          '<script src="./haori-bootstrap.iife.js"></script>' +
+          '</body></html>',
+      });
+    });
+    await page.route('**/data/zz-save.json', async (route) => {
+      await route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: '[{"key":"rules[1].name","message":"使えない文字があります"}]',
+      });
+    });
+
+    await page.goto('./zz-message-key.html');
+    await expect(page.locator('.rule-row')).toHaveCount(3);
+    await page.locator('#save').click();
+
+    const feedback = page.locator('.rule-row').nth(1).locator('[data-haori-message-container="true"]');
+    await expect(feedback).toHaveText('使えない文字があります');
+    await expect(feedback).toHaveClass('invalid-feedback d-block');
+    await expect(feedback).toHaveAttribute('data-message-level', 'error');
+    await expect(page.locator('[data-haori-message-container="true"]')).toHaveCount(1);
+    await expect(page.locator('#f .alert')).toHaveCount(0);
+  });
+
   test.describe('nested modal focus', () => {
     // 開き終わったモーダルと、閉じ始めたモーダルの id を順に記録する。入れ子の確かめに使う。
     const nestedPage = (body: string) =>
@@ -748,7 +793,7 @@ test.describe('demo pages', () => {
       "document.addEventListener('shown.bs.modal', (e) => window.shownModals.push(e.target.id || 'dialog'));" +
       "document.addEventListener('hide.bs.modal', (e) => window.hidingModals.push(e.target.id || 'dialog'));" +
       '</script>' +
-      '<script src="https://cdn.jsdelivr.net/npm/haori@0.71.1/dist/haori.iife.js"></script>' +
+      '<script src="https://cdn.jsdelivr.net/npm/haori@0.72.0/dist/haori.iife.js"></script>' +
       '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
       '<script src="./haori-bootstrap.iife.js"></script>' +
       '</body></html>';

@@ -80,6 +80,24 @@ function isAdjacentAlertTarget(target: HTMLElement): boolean {
 }
 
 /**
+ * 対象要素が、エラーの key を受け取ると宣言した、中へ表示を入れられる要素かどうかを
+ * 判定する。
+ *
+ * コア（Haori.js 0.72.0 以降）は、当たる入力欄が無いエラーの key を、
+ * `data-message-key` / `data-message-key-prefix` を宣言した要素（一覧の行など）へ渡す。
+ * button など中へ入れられない要素は、宣言があってもこれまでどおり直後に alert を置く。
+ *
+ * @param target 判定対象の要素。
+ * @return 宣言があり、中へ表示を入れられる要素なら true。
+ */
+function isMessageKeyTarget(target: HTMLElement): boolean {
+  return (
+    !isAdjacentAlertTarget(target) &&
+    (target.hasAttribute('data-message-key') || target.hasAttribute('data-message-key-prefix'))
+  );
+}
+
+/**
  * 直後の兄弟要素が管理対象のメッセージコンテナならそれを返す。
  *
  * @param target 基準の要素。
@@ -472,6 +490,28 @@ function ensureChoiceContainerForLevel(target: HTMLInputElement, level?: string)
 }
 
 /**
+ * エラーの key を受け取ると宣言した要素の末尾に、レベルに応じた feedback コンテナを
+ * 取得または生成する。
+ *
+ * 行の中に alert の枠を置くと表示が大きすぎるため、入力欄と同じ feedback にする。
+ * エラーのときだけエラーの印を付け、コアの `data-{event}-scroll-error` のスクロール先に
+ * する。
+ *
+ * @param target 宣言した要素。
+ * @param level メッセージレベル。
+ * @return 取得または生成したコンテナ。
+ */
+function ensureMessageKeyContainerForLevel(target: HTMLElement, level?: string): HTMLElement {
+  const container = getDirectOwnedContainer(target) ?? document.createElement('div');
+  container.className = resolveFieldFeedbackClass(level);
+  markBlockLevel(container, level);
+  // 消すとき（clearManagedMessages）はコンテナの印で探す。
+  container.setAttribute(CONTAINER_ATTRIBUTE, 'true');
+  target.appendChild(container);
+  return container;
+}
+
+/**
  * レベルに応じたブロック用コンテナを取得または生成する。
  *
  * @param target 対象要素。
@@ -508,7 +548,9 @@ export function addManagedErrorMessage(target: HTMLElement, message: string): Pr
     ? ensureChoiceContainer(target)
     : isFieldTarget(target)
       ? ensureFieldContainer(target)
-      : ensureBlockContainer(target);
+      : isMessageKeyTarget(target)
+        ? ensureMessageKeyContainerForLevel(target, 'error')
+        : ensureBlockContainer(target);
   container.appendChild(createMessageItem(document, message));
 
   if (isChoiceInput(target)) {
@@ -537,7 +579,9 @@ export function addManagedMessage(
     ? ensureChoiceContainerForLevel(target, level)
     : isFieldTarget(target)
       ? ensureFieldContainerForLevel(target, level)
-      : ensureBlockContainerForLevel(target, level);
+      : isMessageKeyTarget(target)
+        ? ensureMessageKeyContainerForLevel(target, level)
+        : ensureBlockContainerForLevel(target, level);
   container.appendChild(createMessageItem(document, message));
 
   if (isChoiceInput(target)) {
