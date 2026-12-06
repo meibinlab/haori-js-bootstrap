@@ -2,6 +2,16 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.84 - 2026-12-06
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.72.0` から `0.73.0` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.73.0 は、利用者の入力を差し込む枠を式として評価しないようにする `data-no-eval` を足した版です。宣言の無いページの動きは変わらず、このパッケージの本体（`src`）とデモは変わりません。
+- 単体テスト 147 件と E2E 36 件が、公開されたコア 0.73.0 を読んだ状態で通りました。
+
 ## 0.5.83 - 2026-12-03
 
 コア 0.72.0 の `data-message-key` / `data-message-key-prefix` に合わせて、宣言した要素へのメッセージの出し方を足しました。
