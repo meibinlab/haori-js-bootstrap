@@ -2,6 +2,17 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.85 - 2026-12-06
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.73.0` から `0.74.0` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.74.0 は、`data-message-key` / `data-message-key-prefix` の宣言を送るフォームの外からも探す `data-{event}-message-scope` を足し、ほかの文字と混ぜた `{{{ }}}` を HTML ではなく文字として描くように直した版です。宣言した要素への表示と消去は 0.5.83 の仕組みがそのまま働き、このパッケージの本体（`src`）とデモは変わりません。
+- E2E に、`data-click-message-scope` の範囲の中にある送るフォームの外の行へ `invalid-feedback` が出ることと、次のエラー応答で行の表示が消え、範囲の中のほかのフォームの表示は残ることの確認を足しました。
+- 単体テスト 147 件と E2E 37 件が、公開されたコア 0.74.0 を読んだ状態で通りました。
+
 ## 0.5.84 - 2026-12-06
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
