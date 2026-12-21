@@ -1,6 +1,6 @@
 {
   "name": "haori-bootstrap",
-  "version": "0.5.88",
+  "version": "0.5.89",
   "description": "Bootstrap-based UI extension library for Haori.js.",
   "type": "module",
   "main": "./dist/haori-bootstrap.js",
