@@ -2,6 +2,16 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.88 - 2026-12-21
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.75.1` から `0.76.0` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.76.0 は、郵便番号から住所を補完する組み込みの連携 `data-enhance="postal-jp"` を足した版です。既存の機能は変わらず、このパッケージの本体（`src`）とデモは変わりません。
+- 単体テストと E2E が、公開されたコア 0.76.0 を読んだ状態で通りました。
+
 ## 0.5.87 - 2026-12-18
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
