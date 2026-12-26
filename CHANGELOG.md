@@ -2,6 +2,21 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.91 - 2026-12-26
+
+### Fixed
+
+- 開いているモーダルに `aria-hidden="true"` が残り、見えているのに支援技術から見えなくなる不具合を直しました（`src/modal.ts`）。
+  - 表示中や表示アニメーション中のモーダルに `data-{event}-open` / `Haori.openDialog()` がもう一度届いたとき（一覧の「編集」を続けて押したときなど）に起きていました。
+  - 閉じる操作を画面のスクリプトが `hide.bs.modal` で取り消したときと、表示アニメーション中に閉じる操作が届いてから閉じ始めるまでの間にも起きていました。
+  - 開く・閉じる前に `aria-hidden` を付ける処理をなくしました。付け外しは Bootstrap が行います。
+
+### Changed
+
+- README / README.ja に「モーダルの `aria-hidden`」の節を足しました。
+- デモ・README・E2E が参照するコア Haori.js を `0.77.0` から `0.77.1` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.77.1 では、`data-import` で後から届いた入力欄にもフォームの値が入り、保存した値が消えなくなりました。
+
 ## 0.5.90 - 2026-12-22
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。

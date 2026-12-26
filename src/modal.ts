@@ -319,16 +319,16 @@ function resolveModalElement(element: HTMLElement): HTMLElement | null {
  * <p>対象は必ず `.modal` 要素であることを前提とし、`.modal` クラスの付与は
  * 行わない（非 modal 要素を破壊的に modal 化しない）。
  *
+ * <p>`aria-hidden` は付けない。Bootstrap が表示時に外し、閉じ終わると付けるため
+ * 不要で、開いている Modal へ付けると、Bootstrap が続く `show()` / `hide()` を
+ * 無視したときに残り、見えている Modal が支援技術から消える。
+ *
  * @param element 整形対象の `.modal` 要素。
  * @return 戻り値はない。
  */
 function prepareModalElement(element: HTMLElement): void {
   if (element.tabIndex < 0) {
     element.tabIndex = -1;
-  }
-
-  if (!element.hasAttribute('aria-hidden')) {
-    element.setAttribute('aria-hidden', 'true');
   }
 }
 

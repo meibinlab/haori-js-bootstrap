@@ -41,7 +41,7 @@ npm install haori-bootstrap
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
 />
-<script src="https://cdn.jsdelivr.net/npm/haori@0.77.0/dist/haori.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/haori@0.77.1/dist/haori.iife.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/haori-bootstrap@0.5.90/dist/haori-bootstrap.iife.js"></script>
 ```
@@ -224,6 +224,10 @@ Bootstrap collapse 要素に `data-haori-persist="キー名"` を付与すると
 - 属性がある間に `data-bs-toggle` で別のモーダルを開くと、前のモーダルは閉じずに残ります。
 - 属性の書き換えは Haori コアの描画を経るため、取得の開始・終了から少し遅れて切り替わります。
 - 動作例は `demo/dismiss-lock.html` を参照してください。
+
+### モーダルの `aria-hidden`
+
+このライブラリは、開いているモーダルに `aria-hidden` を付けません。表示中や表示アニメーション中のモーダルをもう一度開いても、閉じる操作を画面のスクリプトが `hide.bs.modal` で取り消しても、開いている間は支援技術から見えたままです。`aria-hidden` の付け外しは Bootstrap が行います（表示時に外し、閉じ終わると付けます）。
 
 ### 閉じたときに状態を戻す
 

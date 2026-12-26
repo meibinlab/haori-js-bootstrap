@@ -713,7 +713,7 @@ test.describe('demo pages', () => {
           '<button id="export" type="button" class="btn btn-primary"' +
           ' data-click-fetch="./data/zz-export.csv" data-click-fetch-download>CSVエクスポート</button>' +
           '</div>' +
-          '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.0/dist/haori.iife.js"></script>' +
+          '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.1/dist/haori.iife.js"></script>' +
           '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
           '<script src="./haori-bootstrap.iife.js"></script>' +
           '</body></html>',
@@ -756,7 +756,7 @@ test.describe('demo pages', () => {
           '<button id="save" type="button" data-click-form="#f" data-click-fetch="./data/zz-save.json"' +
           ' data-click-fetch-method="POST" data-click-scroll-error>保存</button>' +
           '</form>' +
-          '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.0/dist/haori.iife.js"></script>' +
+          '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.1/dist/haori.iife.js"></script>' +
           '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
           '<script src="./haori-bootstrap.iife.js"></script>' +
           '</body></html>',
@@ -806,7 +806,7 @@ test.describe('demo pages', () => {
           '<button id="save" type="button" data-click-form="#basic" data-click-fetch="./data/zz-save.json"' +
           ' data-click-fetch-method="POST" data-click-message-scope="#plan-modal">保存</button>' +
           '</div>' +
-          '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.0/dist/haori.iife.js"></script>' +
+          '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.1/dist/haori.iife.js"></script>' +
           '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
           '<script src="./haori-bootstrap.iife.js"></script>' +
           '</body></html>',
@@ -851,6 +851,96 @@ test.describe('demo pages', () => {
     await expect(page.locator('#rule-edit .invalid-feedback')).toHaveText('編集欄の誤り');
   });
 
+  // README「モーダルの `aria-hidden`」の「開いているモーダルに `aria-hidden` を付けません」。
+  test.describe('aria-hidden of an open modal', () => {
+    type AriaWindow = {
+      Haori: { openDialog: (e: Element) => Promise<void>; closeDialog: (e: Element) => Promise<void> };
+      shownCount: number;
+    };
+
+    // `.modal` をフェードありで置き、表示が完了した回数を数えるページを開く。
+    const openPage = async (page: Page) => {
+      await page.route('**/zz-aria-hidden.html', async (route) => {
+        await route.fulfill({
+          contentType: 'text/html; charset=utf-8',
+          body:
+            '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>検証</title>' +
+            '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">' +
+            '</head><body><button id="open" type="button" data-click-open="#modal">開く</button>' +
+            '<div class="modal fade" id="modal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">' +
+            '<div class="modal-body">本文</div></div></div></div>' +
+            "<script>window.shownCount = 0; document.addEventListener('shown.bs.modal', () => { window.shownCount += 1; });" +
+            '</script>' +
+            '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.1/dist/haori.iife.js"></script>' +
+            '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
+            '<script src="./haori-bootstrap.iife.js"></script>' +
+            '</body></html>',
+        });
+      });
+      await page.goto('./zz-aria-hidden.html');
+      await expect(page.locator('body')).toHaveAttribute('data-haori-ready', '');
+    };
+
+    const waitForShown = (page: Page) =>
+      page.waitForFunction(() => (window as unknown as AriaWindow).shownCount === 1);
+
+    test('stays accessible when it is opened again', async ({ page }) => {
+      await openPage(page);
+      await page.locator('#open').click();
+      await waitForShown(page);
+      await page.evaluate(() =>
+        (window as unknown as AriaWindow).Haori.openDialog(document.getElementById('modal')!),
+      );
+      await expect(page.locator('#modal')).not.toHaveAttribute('aria-hidden');
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    // フェードイン中（`.show` が付いてから `shown.bs.modal` まで）の操作は、ページの中で
+    // 続けて行う。属性は、呼び出しの直後に読む。
+    for (const method of ['openDialog', 'closeDialog'] as const) {
+      test(`stays accessible when ${method} is called while it is fading in`, async ({ page }) => {
+        await openPage(page);
+        const state = await page.evaluate(async (name) => {
+          const win = window as unknown as AriaWindow;
+          const modal = document.getElementById('modal')!;
+          const started = new Promise<void>((resolve) => {
+            const observer = new MutationObserver(() => {
+              if (modal.classList.contains('show')) {
+                observer.disconnect();
+                resolve();
+              }
+            });
+            observer.observe(modal, { attributes: true });
+          });
+          await win.Haori.openDialog(modal);
+          await started;
+          await win.Haori[name](modal);
+          return { ariaHidden: modal.getAttribute('aria-hidden'), shownCount: win.shownCount };
+        }, method);
+        expect(state).toEqual({ ariaHidden: null, shownCount: 0 });
+        if (method === 'openDialog') {
+          await waitForShown(page);
+          await expect(page.getByRole('dialog')).toBeVisible();
+        } else {
+          await expect(page.locator('#modal')).toBeHidden();
+        }
+      });
+    }
+
+    test('stays accessible when closing is cancelled by the page', async ({ page }) => {
+      await openPage(page);
+      await page.locator('#open').click();
+      await waitForShown(page);
+      await page.evaluate(async () => {
+        const modal = document.getElementById('modal')!;
+        modal.addEventListener('hide.bs.modal', (event) => event.preventDefault());
+        await (window as unknown as AriaWindow).Haori.closeDialog(modal);
+      });
+      await expect(page.locator('#modal')).not.toHaveAttribute('aria-hidden');
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+  });
+
   test.describe('nested modal focus', () => {
     // 開き終わったモーダルと、閉じ始めたモーダルの id を順に記録する。入れ子の確かめに使う。
     const nestedPage = (body: string) =>
@@ -862,7 +952,7 @@ test.describe('demo pages', () => {
       "document.addEventListener('shown.bs.modal', (e) => window.shownModals.push(e.target.id || 'dialog'));" +
       "document.addEventListener('hide.bs.modal', (e) => window.hidingModals.push(e.target.id || 'dialog'));" +
       '</script>' +
-      '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.0/dist/haori.iife.js"></script>' +
+      '<script src="https://cdn.jsdelivr.net/npm/haori@0.77.1/dist/haori.iife.js"></script>' +
       '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>' +
       '<script src="./haori-bootstrap.iife.js"></script>' +
       '</body></html>';

@@ -41,7 +41,7 @@ Load dependencies in this order for browser direct loading:
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
 />
-<script src="https://cdn.jsdelivr.net/npm/haori@0.77.0/dist/haori.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/haori@0.77.1/dist/haori.iife.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/haori-bootstrap@0.5.90/dist/haori-bootstrap.iife.js"></script>
 ```
@@ -224,6 +224,10 @@ Add `data-haori-dismiss-lock` to a `.modal` to stop the Escape key, backdrop cli
 - Opening another modal with `data-bs-toggle` while the attribute is present leaves the locked modal open underneath.
 - Attribute updates go through Haori core's rendering, so the lock switches slightly after the fetch starts or ends.
 - See `demo/dismiss-lock.html` for a working example.
+
+### `aria-hidden` on modals
+
+This library does not add `aria-hidden` to an open modal. The modal stays visible to assistive technologies while it is open, even if it is opened again while it is shown or fading in, or if a page script cancels closing through `hide.bs.modal`. Bootstrap manages `aria-hidden` itself: it removes the attribute when the modal is shown and adds it after the modal is hidden.
 
 ### Resetting state when a modal is closed
 
