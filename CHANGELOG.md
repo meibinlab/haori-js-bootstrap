@@ -2,6 +2,16 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.92 - 2026-12-28
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.77.1` から `0.77.2` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.77.2 は、不具合の修正だけの版です。`<form>` に `name="nodeType"` の欄があると画面が描かれない不具合、同じ要素に書いた `data-if` と `data-attr-disabled` で表示へ戻すと `disabled` が外れる不具合、`data-fetch` の応答を反映した後に、まだ走査していない子孫へ未解決参照の警告が出る不具合を直しています。このパッケージの本体（`src`）とデモは変わりません。
+- 単体テストと E2E が、公開されたコア 0.77.2 を読んだ状態で通りました。
+
 ## 0.5.91 - 2026-12-26
 
 ### Fixed
