@@ -2,6 +2,17 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.93 - 2026-12-29
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.77.2` から `0.77.3` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.77.3 は、0.77.2 の回帰を直す版です。`data-fetch` を置いた要素の子孫が自分の走査の前に描画されなくなり、`data-each-rendered-change` を併記した `<select>` が `data-attr-value` の値を選ばない不具合と、`_fetch.error` を読む子孫の `data-if` が取得の失敗で `data-load-*` を実行しない不具合を直しています。このパッケージの本体（`src`）とデモは変わりません。
+- E2E の Chrome を、Windows ではテストごとに使い捨てのプロファイルで起動するようにしました（`playwright/fixtures.ts`）。新しいプロファイルで起動するたびに Windows のログオン失敗が数えられ、アカウントがロックされることがあったためです。
+- 単体テストと E2E が、公開されたコア 0.77.3 を読んだ状態で通りました。
+
 ## 0.5.92 - 2026-12-28
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
