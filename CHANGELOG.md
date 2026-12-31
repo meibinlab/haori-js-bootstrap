@@ -2,6 +2,16 @@
 
 このファイルには、このプロジェクトの重要な変更を記録します。
 
+## 0.5.94 - 2026-12-31
+
+配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
+
+### Changed
+
+- デモ・README・E2E が参照するコア Haori.js を `0.77.3` から `0.77.4` に更新しました（`demo/cdn.html`、`demo/admin-table.html`、`demo/modal-copy.html`、`demo/dialog-label.html`、`demo/dismiss-lock.html`、`playwright/demo.spec.ts`、README / README.ja の CDN 利用例）。
+  - コア 0.77.4 は、開発モードの警告の修正だけの版です。応答の遅い `data-fetch` の子孫が `data-bind` で宣言したキーに、「一度も供給されなかった」警告が出ないようにしています。このパッケージの本体（`src`）とデモは変わりません。
+- 単体テストと E2E が、公開されたコア 0.77.4 を読んだ状態で通りました。
+
 ## 0.5.93 - 2026-12-29
 
 配布物（`dist`）の内容は、版数の表記を除いて変わりません。参照するコアの更新です。
